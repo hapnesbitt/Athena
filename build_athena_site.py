@@ -23,6 +23,7 @@ USAGE:
 The manuscript stays PURE TEXT. All presentation lives here.
 """
 
+import json
 import glob
 import os
 import re
@@ -51,7 +52,15 @@ ROMAN = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII",
 ROMAN_TO_NUM = {r: i+1 for i, r in enumerate(ROMAN)}
 
 # Image extensions we'll accept, in priority order
-IMG_EXTS = [".jpg", ".jpeg", ".png", ".webp", ".avif"]
+IMG_EXTS = [".svg", ".jpg", ".jpeg", ".png", ".webp", ".avif"]
+
+
+# What each drawn plate shows, for readers who cannot see it (written by art/draw_plates.py with the plates).
+try:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "art", "plates_alt.json"), encoding="utf-8") as _f:
+        PLATE_ALT = json.load(_f)
+except OSError:
+    PLATE_ALT = {}
 
 
 def find_image(basename: str) -> str | None:
@@ -266,7 +275,7 @@ def build_html(books) -> str:
     for b in books:
         song, artist = SONG_MAP.get(b["num"], ("", ""))
         art = image_or_placeholder(f"book{b['num']:02d}",
-                                   f"Book {b['roman']}: {b['title']}", "book")
+                                   PLATE_ALT.get(str(b["num"])) or f"Book {b['roman']}: {b['title']}", "book")
         blocks_html = []
         for blk in b["blocks"]:
             if blk[0] == "muse":
