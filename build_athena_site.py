@@ -613,7 +613,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 
 <script>
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=@SWV@').catch(()=>{}));
 }
 </script>
 <footer class="colophon">
@@ -672,7 +672,13 @@ def main():
             shutil.rmtree(out_images)
         shutil.copytree(IMAGESDIR, out_images)
 
-    htmltext = build_html(books)
+    import hashlib
+    h = hashlib.sha256()   # Cloudflare keeps sw.js for 4 hours; a new address gets past that
+    for f in [os.path.join(OUTDIR, "sw.js")] + sorted(glob.glob(os.path.join(out_images, "*"))):
+        if os.path.isfile(f):
+            with open(f, "rb") as fh:
+                h.update(fh.read())
+    htmltext = build_html(books).replace("@SWV@", h.hexdigest()[:10])
     out_index = os.path.join(OUTDIR, "index.html")
     with open(out_index, "w", encoding="utf-8") as f:
         f.write(htmltext)

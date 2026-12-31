@@ -1,5 +1,6 @@
 /* ATHENA service worker — pages from the network first (so an update shows at once), pictures from the cache first */
-const CACHE = 'athena-v2';
+// The page registers sw.js?v=<fingerprint of this file and the pictures>, so a changed picture starts a fresh cache.
+const CACHE = 'athena-' + (new URL(self.location).searchParams.get('v') || 'v2');
 const CORE = [
   './',
   './index.html',
